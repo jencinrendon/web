@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I-TECH Scheduling</title>
+<link rel="icon" type="image/png" href="itech.png">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --crimson:       #8f0000;
+  --crimson-deep:  #6b0000;
+  --crimson-soft:  #c0392b1a;
+  --crimson-pale:  #fff5f5;
+  --neutral-50:    #fafafa;
+  --neutral-100:   #f4f4f5;
+  --neutral-200:   #e4e4e7;
+  --neutral-700:   #3f3f46;
+  --neutral-900:   #18181b;
+  --shadow-sm:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:     0 4px 16px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06);
+  --shadow-lg:     0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.07);
+  --radius-sm:     8px;
+  --radius-md:     12px;
+  --radius-lg:     18px;
+  --transition:    0.18s ease;
+
+  /* Navbar Settings from dropdown.html */
+  --color-brand-bg: #980000;
+  --color-brand-hover: #7d0000;
+  --color-text-light: #ffffff;
+  --navbar-height: 70px;
+  --transition-speed: 0.2s;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #ececec; font-family: 'Poppins', sans-serif; color: var(--neutral-900); overflow-x: hidden; }
+
+/* ── NEW NAVBAR STYLES FROM DROPDOWN.HTML ── */
+.navbar-custom {
+    height: var(--navbar-height);
+    background-color: var(--color-brand-bg);
+    display: flex;
+    align-items: center;
+    padding: 0 5px; 
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.navbar__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 100%; 
+    margin: 0;       
+}
+
+.navbar__brand {
+    margin-left: -5px; 
+    color: var(--color-text-light) !important;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.navbar__brand img {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+/* Mobile Menu Toggle (Hamburger) */
+.navbar__toggle {
+    display: block;
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.navbar__toggle .bar {
+    display: block;
+    width: 25px;
+    height: 3px;
+    margin: 5px auto;
+    background-color: var(--color-text-light);
+    transition: all var(--transition-speed) ease-in-out;
+}
+
+/* Hamburger Animation to 'X' */
+.navbar__toggle.is-active .bar:nth-child(2) {
+    opacity: 0;
+}
+.navbar__toggle.is-active .bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+.navbar__toggle.is-active .bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* Responsive Navigation Menu Drawer */
+.navbar__menu {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    position: absolute;
+    top: var(--navbar-height);
+    left: 0;
+    background-color: var(--color-brand-bg);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    padding: 10px 0;
+}
+
+.navbar__menu.is-active {
+    display: flex;
+}
+
+.navbar__list {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.navbar__item {
+    text-align: center;
+}
+
+.navbar__link {
+    display: block;
+    padding: 1rem;
+    color: var(--color-text-light);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--transition-speed);
+}
+
+.navbar__link:hover {
+    background-color: var(--color-brand-hover);
+    color: var(--color-text-light);
+    text-decoration: none;
+}
+
+/* Accessibility focus highlight */
+:is(.navbar__toggle, .navbar__link):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Desktop/Tablet Responsive rules for Navbar */
+@media (min-width:768px) {
+    .navbar__toggle {
+        display: none; 
+    }
+
+    .navbar__menu {
+        display: flex;
+        position: static;
+        width: auto;
+        background-color: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+    }
+
+    .navbar__list {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .navbar__item {
+        margin-left: 0.5rem;
+    }
+
+    .navbar__link {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border-bottom: 2px solid transparent;
+    }
+
+    .navbar__link:hover {
+        background-color: transparent;
+        border-bottom-color: #fff;
+    }
+}
+
+/* ── CARD SHELL ── */
+.form-card {
+  max-width: 1400px; 
+  margin: 28px auto 48px;
+  padding: 0 14px;
+}
+.form-inner {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* ── CARD HEADER ── */
+.card-header-bar {
+  background: linear-gradient(135deg, var(--crimson-deep) 0%, var(--crimson) 100%);
+  padding: 22px 28px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-header-bar img { width: 36px; height: 36px; filter: brightness(0) invert(1); opacity: .9; }
+.card-header-bar h2 {
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+
+/* ── CARD BODY ── */
+.card-body-pad { padding: 36px; }
+
+/* ── DROPDOWN ROW ── */
+.dropdown-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+@media (min-width: 576px) { .dropdown-row { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) { .dropdown-row { grid-template-columns: repeat(6, 1fr); } }
+
+.form-select-custom {
+  width: 100%;
+  height: 46px;
+  padding: 0 36px 0 12px;
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-sm);
+  background-color: var(--neutral-50);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238f0000' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neutral-700);
+  cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.form-select-custom:focus {
+  outline: none;
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(143,0,0,.12);
+  background-color: #fff;
+}
+.form-select-custom:hover { border-color: #c0c0c6; }
+
+/* ── DIVIDER ── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--crimson-soft) 0%, var(--neutral-200) 60%, transparent 100%);
+  margin: 4px 0 22px;
+}
+
+/* ── TYPE BUTTONS ── */
+.type-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+.type-btn {
+  height: 42px;
+  padding: 0 26px;
+  border-radius: 100px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  border: 2px solid var(--crimson);
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.type-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,.15);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.type-btn:hover::after { opacity: 1; }
+.type-btn.lecture { background: #fff; color: var(--crimson); }
+.type-btn.lab     { background: var(--crimson); color: #fff; }
+.type-btn.active  { box-shadow: 0 4px 14px rgba(143,0,0,.30); transform: translateY(-1px); }
+.type-btn:active  { transform: translateY(0); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--neutral-200);
+}
+
+/* ── TIMESLOT GRID ── */
+.timeslot-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 480px) { .timeslot-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 768px) { .timeslot-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1200px) { .timeslot-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.slot-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid #980000;
+  background: #fff;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 13px;
+  font-weight: 600;
+  color: #18181b;
+  user-select: none;
+  position: relative;
+}
+
+.slot-label:hover {
+  background: #fff5f5;
+  box-shadow: 0 2px 10px rgba(152, 0, 0, 0.15);
+}
+
+.slot-label:has(input:checked) {
+  background: #980000;
+  color: #fff;
+  border-color: #980000;
+}
+
+.slot-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--crimson);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── BOTTOM ROW ── */
+.bottom-row { width: 100%; }
+
+/* ── DAY CHIPS ── */
+.day-chip {
+  padding: 6px 18px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid #980000;
+  background: #ffffff;
+  color: #980000;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: .04em;
+}
+
+.day-chip:hover {
+  background: #fff5f5;
+}
+
+.day-chip.active {
+  background: #980000;
+  color: #ffffff;
+  border-color: #980000;
+  box-shadow: 0 4px 12px rgba(152,0,0,.25);
+}
+
+/* ── ACTION BUTTONS ── */
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid var(--neutral-200);
+  background: var(--neutral-50);
+}
+.btn-action {
+  height: 46px;
+  padding: 0 32px;
+  border-radius: 100px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+}
+.btn-action:active { transform: scale(.97); }
+.btn-cancel-action {
+  background: #fff;
+  border: 2px solid var(--neutral-200);
+  color: var(--neutral-700);
+}
+.btn-cancel-action:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-pale); }
+.btn-submit-action {
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(143,0,0,.30);
+}
+.btn-submit-action:hover { box-shadow: 0 6px 20px rgba(143,0,0,.40); transform: translateY(-1px); }
+/* Logout Button Style */
+.navbar__btn-logout {
+    background-color: #ffffff; /* Puting background */
+    color: #980000 !important; /* Maroon na text */
+    padding: 0.5rem 1.2rem !important; /* Size ng button */
+    border-radius: 6px; /* Rounded corners */
+    font-weight: 600;
+    transition: all var(--transition-speed) ease;
+    margin: 0.5rem; /* Space para sa mobile view */
+    display: inline-block;
+}
+
+/* Hover effect para sa Desktop at Mobile */
+.navbar__btn-logout:hover {
+    background-color: #202124 !important; /* Dark grey background kapag tinapatan */
+    color: #ffffff !important; /* Puting text */
+}
+
+/* Pag-ayos ng alignment sa Desktop view */
+@media (min-width: 768px) {
+    .navbar__btn-logout {
+        margin: 0 0 0 1rem;
+    }
+}
+</style>
+</head>
+<body>
+<nav class="navbar-custom">
+    <div class="navbar__container">
+        <a class="navbar__brand" href="#">
+            <img src="iTech.png" alt="I-TECH Logo">
+            I-TECH SCHEDULING
+        </a>
+
+        <button class="navbar__toggle" id="navbarToggle" aria-expanded="false" aria-label="Toggle navigation menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+
+        <div class="navbar__menu" id="navbarMenu">
+            <ul class="navbar__list">
+                <li class="navbar__item"><a href="index.php" class="navbar__link">Home</a></li>
+                <li class="navbar__item"><a href="admin_dashb.php" class="navbar__link">Schedules</a></li>
+                <li class="navbar__item"><a href="about_us.php" class="navbar__link">About Us</a></li>
+               <li class="navbar__item">
+    <a href="logout.php" class="navbar__link navbar__btn-logout">Log-out</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- FORM CARD -->
+<div class="form-card">
+  <div class="form-inner">
+
+    <!-- HEADER -->
+    <div class="card-header-bar">
+      <img src="iTech.png" alt="">
+      <h2>Create New Schedule</h2>
+    </div>
+
+    <div class="card-body-pad">
+      <form id="scheduleForm" method="POST">
+
+        <!-- DROPDOWN ROW -->
+        <div class="dropdown-row">
+          <select name="course" id="course" class="form-select-custom" required>
+            <option value="">Course</option>
+          </select>
+          <select name="year" id="year" class="form-select-custom" required>
+            <option value="">Year Level</option>
+          </select>
+          <select name="section" id="section" class="form-select-custom" required>
+            <option value="">Section</option>
+          </select>
+          <select name="subject" id="subject" class="form-select-custom" required>
+            <option value="">Subject</option>
+          </select>
+          <select name="proctor" id="proctor" class="form-select-custom" required>
+            <option value="">Instructor</option>
+          </select>
+          <select name="room" class="form-select-custom" required>
+            <option value="">Room</option>
+            <option>Room 1</option><option>Room 2</option>
+            <option>Room 3</option><option>Room 4</option>
+            <option>Comlab 1</option><option>Comlab 2</option>
+            <option>Comlab 3</option><option>Comlab 4</option>
+          </select>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- TYPE TOGGLE -->
+        <div class="section-label">Session Type</div>
+        <div class="type-group">
+          <button type="button" class="type-btn lecture active" onclick="setType('lecture',this)">Lecture</button>
+          <button type="button" class="type-btn lab"            onclick="setType('lab',this)">Laboratory</button>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- BOTTOM ROW -->
+        <div class="bottom-row">
+
+          <!-- TIME SLOTS -->
+          <div class="slots-col">
+            <div class="section-label">Time Slots</div>
+
+            <div class="timeslot-grid">
+              <!-- Morning -->
+              <label class="slot-label slot-morning"><input type="checkbox" name="timeslot[]" value="7:30-8:30">  7:30 AM – 8:30 AM</label>
+              <label class="slot-label slot-morning"><input type="checkbox" name="timeslot[]" value="8:30-9:30">  8:30 AM – 9:30 AM</label>
+              <label class="slot-label slot-morning"><input type="checkbox" name="timeslot[]" value="9:30-10:30"> 9:30 AM – 10:30 AM</label>
+              <label class="slot-label slot-morning"><input type="checkbox" name="timeslot[]" value="10:30-11:30">10:30 AM – 11:30 AM</label>
+              <!-- Midday -->
+              <label class="slot-label slot-midday" ><input type="checkbox" name="timeslot[]" value="11:30-12:30">11:30 AM – 12:30 PM</label>
+              <label class="slot-label slot-midday" ><input type="checkbox" name="timeslot[]" value="12:30-13:30">12:30 PM – 1:30 PM</label>
+              <label class="slot-label slot-midday" ><input type="checkbox" name="timeslot[]" value="13:30-14:30">1:30 PM – 2:30 PM</label>
+              <!-- Afternoon -->
+              <label class="slot-label slot-afternoon"><input type="checkbox" name="timeslot[]" value="14:30-15:30">2:30 PM – 3:30 PM</label>
+              <label class="slot-label slot-afternoon"><input type="checkbox" name="timeslot[]" value="15:30-16:30">3:30 PM – 4:30 PM</label>
+              <label class="slot-label slot-afternoon"><input type="checkbox" name="timeslot[]" value="16:30-17:30">4:30 PM – 5:30 PM</label>
+              <label class="slot-label slot-afternoon"><input type="checkbox" name="timeslot[]" value="17:30-18:30">5:30 PM – 6:30 PM</label>
+              <!-- Evening -->
+              <label class="slot-label slot-evening" ><input type="checkbox" name="timeslot[]" value="18:30-19:30">6:30 PM – 7:30 PM</label>
+              <label class="slot-label slot-evening" ><input type="checkbox" name="timeslot[]" value="19:30-20:30">7:30 PM – 8:30 PM</label>
+              <label class="slot-label slot-evening" ><input type="checkbox" name="timeslot[]" value="20:30-21:30">8:30 PM – 9:30 PM</label>
+
+            </div>
+          </div>
+
+        </div><!-- /bottom-row -->
+
+        <!-- DAY CHIPS -->
+        <div class="section-divider" style="margin-top:24px;"></div>
+        <div class="section-label">Day</div>
+        <div class="day-chips">
+          <span class="day-chip">Mon</span>
+          <span class="day-chip">Tue</span>
+          <span class="day-chip">Wed</span>
+          <span class="day-chip">Thu</span>
+          <span class="day-chip">Fri</span>
+          <span class="day-chip">Sat</span>
+        </div>
+        <input type="hidden" name="exam_date" id="dayInput" value="" required>
+
+        <input type="hidden" name="type" id="typeInput" value="lecture">
+      </form>
+    </div><!-- /card-body-pad -->
+
+    <!-- ACTION ROW -->
+    <div class="action-row">
+      <button type="button" class="btn-action btn-cancel-action">Cancel</button>
+      <button type="submit" form="scheduleForm" class="btn-action btn-submit-action">Submit</button>
+    </div>
+
+  </div><!-- /form-inner -->
+</div><!-- /form-card -->
+
+<!-- SCRIPTS SECTION -->
+<script>
+// Toggle mobile menu logic from dropdown.html
+document.addEventListener('DOMContentLoaded', function () {
+    const navbarToggle = document.getElementById('navbarToggle');
+    const navbarMenu = document.getElementById('navbarMenu');
+
+    if (navbarToggle && navbarMenu) {
+        navbarToggle.addEventListener('click', function () {
+            navbarToggle.classList.toggle('is-active');
+            navbarMenu.classList.toggle('is-active');
+
+            const isExpanded = navbarToggle.getAttribute('aria-expanded') === 'true';
+            navbarToggle.setAttribute('aria-expanded', !isExpanded);
+        });
+    }
+});
+
+// Form Type selector
+function setType(type, btn) {
+  document.getElementById("typeInput").value = type;
+  document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+</script>
+<script>
+document.querySelectorAll('.day-chip').forEach(chip => {
+
+    chip.addEventListener('click', function(){
+
+        document.querySelectorAll('.day-chip')
+            .forEach(c => c.classList.remove('active'));
+
+        this.classList.add('active');
+
+        document.getElementById('dayInput').value =
+            this.textContent.trim();
+    });
+
+});
+
+</script>
+
+<script src="main.js"></script>
+<script src="inde.js"></script>
+
+</body>
+</html>
